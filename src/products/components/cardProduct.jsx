@@ -1,32 +1,38 @@
-import GridCard from "../../../components/gridCard"
+import ProductCard from "../../../components/productCard"
 import { useCart } from "../../../context/cartProvider"
 
 export default function CardProduct({ item, canEdit, canDelete, showBuy, FunctionDelete, FunctionEdit }) {
-    const { addItem } = useCart()
+    const { items, addItem, increase, decrease } = useCart()
+
+    // La llave del carrito es tipo + "-" + id
+    const cartKey = "producto-" + item.id
+    const quantity = items.find((p) => p.key === cartKey)?.cantidad || 0
 
     return (
-        <GridCard
+        <ProductCard
             uri={item.imagen}
-            icon="shirt-outline"
-            badge={"$" + Number(item.precio).toLocaleString("es-CO")}
-            title={item.nombre}
-            lines={[
-                { label: "SKU", value: item.sku },
-                { label: "Talla / Stock", value: item.talla + " · " + item.stock + " und" },
-                { label: "Categoria", value: item.categoria },
-            ]}
+            name={item.nombre}
+            sku={item.sku}
+            price={item.precio}
+            size={item.talla}
+            stock={Number(item.stock)}
+            category={item.categoria}
+            quantity={quantity}
+            showBuy={showBuy}
             canEdit={canEdit}
             canDelete={canDelete}
-            showBuy={showBuy}
             onDelete={() => FunctionDelete(item.id)}
             onEdit={() => FunctionEdit(item)}
-            onBuy={() =>
+            onIncrease={() => increase(cartKey)}
+            onDecrease={() => decrease(cartKey)}
+            onAdd={() =>
                 addItem({
                     tipo: "producto",
                     itemId: item.id,
                     nombre: item.nombre,
                     precio: Number(item.precio),
                     imagen: item.imagen,
+                    detalle: "Talla " + item.talla + " · " + item.sku,
                     max: Number(item.stock), // no deja pedir más del stock
                 })
             }
