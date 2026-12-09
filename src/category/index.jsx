@@ -10,7 +10,7 @@ import { common } from "../styles/common"
 import CardCategory from "./components/cardCategory"
 
 export default function CategoryModule() {
-    const { canWrite, isAdmin } = AuthSession()
+    const { isAdmin } = AuthSession()
 
     const [dataList, setDataList] = useState([])
     const [isVisible, setIsVisible] = useState(false)
@@ -78,7 +78,7 @@ export default function CategoryModule() {
 
     return (
         <View style={common.container}>
-            {canWrite && (
+            {isAdmin && (
                 <Pressable onPress={openNew} style={common.btnNew}>
                     <Text style={common.btnNewText}>+ Nuevo</Text>
                 </Pressable>
@@ -90,8 +90,9 @@ export default function CategoryModule() {
                 renderItem={({ item }) => (
                     <CardCategory
                         item={item}
-                        canEdit={canWrite}
+                        canEdit={isAdmin}
                         canDelete={isAdmin}
+                        showBuy={!isAdmin}
                         FunctionDelete={FunctionDelete}
                         FunctionEdit={FunctionEdit}
                     />

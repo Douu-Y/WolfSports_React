@@ -1,11 +1,14 @@
 import { Stack } from "expo-router"
 import { AuthProvider, AuthSession } from "../context/authProvider"
+import { CartProvider } from "../context/cartProvider"
 import { colors } from "../src/styles/common"
 
 export default function Layout() {
     return (
         <AuthProvider>
-            <RootLayout />
+            <CartProvider>
+                <RootLayout />
+            </CartProvider>
         </AuthProvider>
     )
 }

@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons"
 import { useEffect, useState } from "react"
 import { Image, Pressable, StyleSheet, Text, View } from "react-native"
 import { colors } from "../src/styles/common"
+import BuyButton from "./buyButton"
 
 export default function GridCard({
     uri,
@@ -13,8 +14,10 @@ export default function GridCard({
     lines = [],
     canEdit,
     canDelete,
+    showBuy = false,
     onDelete,
     onEdit,
+    onBuy,
 }) {
     // Si la imagen no carga, se muestra el ícono
     const [failed, setFailed] = useState(false)
@@ -60,6 +63,9 @@ export default function GridCard({
                     ))}
 
                     <View style={styles.spacer} />
+
+                    {/* Botón agregar al carrito (solo clientes) */}
+                    {showBuy && <BuyButton onPress={onBuy} />}
 
                     {canEdit && (
                         <View style={styles.actions}>

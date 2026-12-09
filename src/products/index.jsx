@@ -13,7 +13,7 @@ import CardProduct from "./components/cardProduct"
 const TALLAS = ["XS", "S", "M", "L", "XL", "XXL", "UNICA"].map((t) => ({ value: t, label: t }))
 
 export default function ProductsModule() {
-    const { canWrite, isAdmin } = AuthSession()
+    const { isAdmin } = AuthSession()
 
     const [dataList, setDataList] = useState([])
     // Categorias para escoger en el formulario
@@ -122,7 +122,7 @@ export default function ProductsModule() {
 
     return (
         <View style={common.container}>
-            {canWrite && (
+            {isAdmin && (
                 <Pressable onPress={openNew} style={common.btnNew}>
                     <Text style={common.btnNewText}>+ Nuevo</Text>
                 </Pressable>
@@ -134,8 +134,9 @@ export default function ProductsModule() {
                 renderItem={({ item }) => (
                     <CardProduct
                         item={item}
-                        canEdit={canWrite}
+                        canEdit={isAdmin}
                         canDelete={isAdmin}
+                        showBuy={!isAdmin}
                         FunctionDelete={FunctionDelete}
                         FunctionEdit={FunctionEdit}
                     />

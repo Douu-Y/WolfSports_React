@@ -1,4 +1,5 @@
 import GridCard from "../../../components/gridCard"
+import { useCart } from "../../../context/cartProvider"
 import { colors } from "../../styles/common"
 
 const COLOR_ESTADO = {
@@ -7,7 +8,9 @@ const COLOR_ESTADO = {
     fuera_servicio: colors.danger,
 }
 
-export default function CardMachine({ item, canEdit, canDelete, FunctionDelete, FunctionEdit }) {
+export default function CardMachine({ item, canEdit, canDelete, showBuy, FunctionDelete, FunctionEdit }) {
+    const { addItem } = useCart()
+
     return (
         <GridCard
             uri={item.imagen}
@@ -22,8 +25,17 @@ export default function CardMachine({ item, canEdit, canDelete, FunctionDelete, 
             ]}
             canEdit={canEdit}
             canDelete={canDelete}
+            showBuy={showBuy}
             onDelete={() => FunctionDelete(item.id)}
             onEdit={() => FunctionEdit(item)}
+            onBuy={() =>
+                addItem({
+                    tipo: "maquina",
+                    itemId: item.id,
+                    nombre: item.nombre,
+                    imagen: item.imagen,
+                })
+            }
         />
     )
 }

@@ -38,7 +38,7 @@ export default function Home() {
                     <Text style={styles.text}>
                         {isAdmin
                             ? "Tienes acceso total: crear, editar, eliminar y gestionar usuarios."
-                            : "Puedes crear y editar registros. Solo el administrador puede eliminar."}
+                            : "Puedes ver productos y máquinas, pero no puedes crear, editar ni eliminar, tambien tienes la funcion de comprar productos."}
                     </Text>
                 </View>
             </View>

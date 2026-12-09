@@ -1,5 +1,6 @@
 import { Tabs } from "expo-router"
-import { Pressable, StyleSheet, Text } from "react-native"
+import { Pressable, StyleSheet, Text, View } from "react-native"
+import CartButton from "../../components/cartButton"
 import { IconCategory, IconHome, IconMachines, IconProducts, IconUsers } from "../../components/icon"
 import { AuthSession } from "../../context/authProvider"
 import { colors } from "../../src/styles/common"
@@ -16,9 +17,13 @@ export default function TabsLayout() {
                 headerTintColor: colors.text,
                 headerTitleStyle: styles.headerTitle,
                 headerRight: () => (
-                    <Pressable onPress={logout} style={styles.btnLogout}>
-                        <Text style={styles.btnLogoutText}>Cerrar sesión</Text>
-                    </Pressable>
+                    <View style={styles.headerRight}>
+                        {/* El carrito solo lo ve el cliente */}
+                        {!isAdmin && <CartButton />}
+                        <Pressable onPress={logout} style={styles.btnLogout}>
+                            <Text style={styles.btnLogoutText}>Cerrar sesión</Text>
+                        </Pressable>
+                    </View>
                 ),
 
                 // Navbar: el cliente (4 pestañas) lleva píldora, el admin lleva línea ámbar
@@ -71,6 +76,10 @@ const styles = StyleSheet.create({
         fontWeight: "700",
         color: colors.text,
     },
+    headerRight: {
+        flexDirection: "row",
+        alignItems: "center",
+    },
     btnLogout: {
         marginRight: 14,
         paddingHorizontal: 12,
@@ -89,7 +98,6 @@ const styles = StyleSheet.create({
     tabBarClient: {
         height: 66,
         paddingTop: 6,
-        paddingBottom: 8,
         paddingHorizontal: 8,
         backgroundColor: colors.surface,
         borderTopWidth: 1,
@@ -104,7 +112,6 @@ const styles = StyleSheet.create({
     tabBarAdmin: {
         height: 62,
         paddingTop: 6,
-        paddingBottom: 8,
         backgroundColor: colors.surface,
         borderTopWidth: 2,
         borderTopColor: colors.amber,

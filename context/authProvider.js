@@ -58,13 +58,15 @@ export function AuthProvider({ children }) {
         setOnUnauthorized(logout)
     }, [])
 
+    const isAdmin = isSession?.rol === "admin"
+
     return (
         <AuthContext.Provider
             value={{
                 isSession,
-                isAdmin: isSession?.rol === "admin",
-                // Cualquier usuario con sesión puede crear y editar
-                canWrite: !!isSession,
+                isAdmin,
+                // Solo el admin puede crear y editar
+                canWrite: isAdmin,
                 loading,
                 login,
                 logout,

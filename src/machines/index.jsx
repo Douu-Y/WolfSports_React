@@ -16,7 +16,7 @@ const ESTADOS = ["operativa", "mantenimiento", "fuera_servicio"].map((e) => ({
 }))
 
 export default function MachinesModule() {
-    const { canWrite, isAdmin } = AuthSession()
+    const { isAdmin } = AuthSession()
 
     const [dataList, setDataList] = useState([])
     const [isVisible, setIsVisible] = useState(false)
@@ -111,7 +111,7 @@ export default function MachinesModule() {
 
     return (
         <View style={common.container}>
-            {canWrite && (
+            {isAdmin && (
                 <Pressable onPress={openNew} style={common.btnNew}>
                     <Text style={common.btnNewText}>+ Nuevo</Text>
                 </Pressable>
@@ -123,8 +123,9 @@ export default function MachinesModule() {
                 renderItem={({ item }) => (
                     <CardMachine
                         item={item}
-                        canEdit={canWrite}
+                        canEdit={isAdmin}
                         canDelete={isAdmin}
+                        showBuy={!isAdmin}
                         FunctionDelete={FunctionDelete}
                         FunctionEdit={FunctionEdit}
                     />
