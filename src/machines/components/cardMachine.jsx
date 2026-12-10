@@ -9,7 +9,11 @@ const COLOR_ESTADO = {
 }
 
 export default function CardMachine({ item, canEdit, canDelete, showBuy, FunctionDelete, FunctionEdit }) {
-    const { addItem } = useCart()
+    const { items, addItem, increase, decrease } = useCart()
+
+    // La llave del carrito es tipo + "-" + id
+    const cartKey = "maquina-" + item.id
+    const quantity = items.find((p) => p.key === cartKey)?.cantidad || 0
 
     return (
         <GridCard
@@ -26,8 +30,11 @@ export default function CardMachine({ item, canEdit, canDelete, showBuy, Functio
             canEdit={canEdit}
             canDelete={canDelete}
             showBuy={showBuy}
+            quantity={quantity}
             onDelete={() => FunctionDelete(item.id)}
             onEdit={() => FunctionEdit(item)}
+            onIncrease={() => increase(cartKey)}
+            onDecrease={() => decrease(cartKey)}
             onBuy={() =>
                 addItem({
                     tipo: "maquina",

@@ -15,9 +15,15 @@ export default function GridCard({
     canEdit,
     canDelete,
     showBuy = false,
+    buyLabel,
+    buyIcon,
+    quantity = 0,
+    maxReached = false,
     onDelete,
     onEdit,
     onBuy,
+    onIncrease,
+    onDecrease,
 }) {
     // Si la imagen no carga, se muestra el ícono
     const [failed, setFailed] = useState(false)
@@ -28,7 +34,7 @@ export default function GridCard({
 
     return (
         <View style={styles.wrapper}>
-            <View style={styles.card}>
+            <View style={[styles.card, quantity > 0 && styles.cardSelected]}>
                 {showImage && (
                     <View style={styles.imageBox}>
                         {uri && !failed ? (
@@ -64,8 +70,20 @@ export default function GridCard({
 
                     <View style={styles.spacer} />
 
-                    {/* Botón agregar al carrito (solo clientes) */}
-                    {showBuy && <BuyButton onPress={onBuy} />}
+                    {/* Botón principal: agregar al carrito (con contador) o ver productos */}
+                    {showBuy && (
+                        <View style={canEdit ? styles.buyGap : null}>
+                            <BuyButton
+                                label={buyLabel}
+                                icon={buyIcon}
+                                quantity={quantity}
+                                maxReached={maxReached}
+                                onPress={onBuy}
+                                onIncrease={onIncrease}
+                                onDecrease={onDecrease}
+                            />
+                        </View>
+                    )}
 
                     {canEdit && (
                         <View style={styles.actions}>
@@ -98,6 +116,10 @@ const styles = StyleSheet.create({
         borderColor: colors.border,
         backgroundColor: colors.surface,
         overflow: "hidden",
+    },
+    // Resalta la tarjeta cuando ya está en el carrito
+    cardSelected: {
+        borderColor: colors.accent,
     },
     imageBox: {
         height: 110,
@@ -147,6 +169,9 @@ const styles = StyleSheet.create({
     spacer: {
         flex: 1,
         minHeight: 12,
+    },
+    buyGap: {
+        marginBottom: 8,
     },
     actions: {
         flexDirection: "row",

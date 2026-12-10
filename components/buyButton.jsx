@@ -2,8 +2,17 @@ import { Ionicons } from "@expo/vector-icons"
 import { Pressable, StyleSheet, Text, View } from "react-native"
 import { colors } from "../src/styles/common"
 
-// Sin cantidad: botón "Agregar". Con cantidad: contador − n +.
-export default function BuyButton({ onPress, quantity = 0, onIncrease, onDecrease, maxReached = false, soldOut = false }) {
+// Sin cantidad: botón (por defecto "Agregar"). Con cantidad: contador − n +.
+export default function BuyButton({
+    onPress,
+    quantity = 0,
+    onIncrease,
+    onDecrease,
+    maxReached = false,
+    soldOut = false,
+    label = "AGREGAR",
+    icon = "cart-outline",
+}) {
     if (soldOut) {
         return (
             <View style={[styles.btn, styles.btnOff]}>
@@ -42,8 +51,8 @@ export default function BuyButton({ onPress, quantity = 0, onIncrease, onDecreas
 
     return (
         <Pressable onPress={onPress} style={({ pressed }) => [styles.btn, pressed && styles.pressed]}>
-            <Ionicons name="cart-outline" size={16} color={colors.bg} />
-            <Text style={styles.text}>AGREGAR</Text>
+            <Ionicons name={icon} size={16} color={colors.bg} />
+            <Text style={styles.text}>{label}</Text>
         </Pressable>
     )
 }
