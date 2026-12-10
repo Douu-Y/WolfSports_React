@@ -1,10 +1,27 @@
 import { Ionicons } from "@expo/vector-icons"
-import { FlatList, Modal, Pressable, StyleSheet, Text, View } from "react-native"
+import { useState } from "react"
+import { FlatList, Image, Modal, Pressable, StyleSheet, Text, View } from "react-native"
 import { useCart } from "../context/cartProvider"
 import { notify } from "../src/services/notify"
 import { colors, common } from "../src/styles/common"
 
 const formatPrice = (value) => "$" + Number(value).toLocaleString("es-CO")
+
+// Miniatura del artículo; si no hay imagen o falla, muestra un ícono
+function Thumb({ uri, tipo }) {
+    const [failed, setFailed] = useState(false)
+    const icon = tipo === "producto" ? "shirt-outline" : tipo === "maquina" ? "construct-outline" : "pricetags-outline"
+
+    return (
+        <View style={styles.thumb}>
+            {uri && !failed ? (
+                <Image source={{ uri }} style={styles.thumbImage} resizeMode="cover" onError={() => setFailed(true)} />
+            ) : (
+                <Ionicons name={icon} size={24} color={colors.muted} />
+            )}
+        </View>
+    )
+}
 
 export default function CartModal({ visible, onClose }) {
     const { items, count, total, increase, decrease, removeItem, clearCart } = useCart()
@@ -37,11 +54,13 @@ export default function CartModal({ visible, onClose }) {
 
                     return (
                         <View style={styles.row}>
+                            <Thumb uri={item.imagen} tipo={item.tipo} />
+
                             <View style={styles.info}>
-                                <Text style={styles.type}>{item.tipo}</Text>
                                 <Text style={styles.name} numberOfLines={2}>
                                     {item.nombre}
                                 </Text>
+                                {item.detalle ? <Text style={styles.detail}>{item.detalle}</Text> : null}
                                 {item.precio ? (
                                     <Text style={styles.price}>
                                         {formatPrice(item.precio * item.cantidad)}
@@ -61,8 +80,8 @@ export default function CartModal({ visible, onClose }) {
                                     >
                                         <Ionicons name="add" size={18} color={colors.text} />
                                     </Pressable>
+                                    {maxReached ? <Text style={styles.maxText}>Maximo disponible</Text> : null}
                                 </View>
-                                {maxReached ? <Text style={styles.maxText}>Maximo disponible</Text> : null}
                             </View>
 
                             <Pressable onPress={() => removeItem(item.key)} hitSlop={8}>
@@ -80,7 +99,11 @@ export default function CartModal({ visible, onClose }) {
                         <Text style={styles.totalValue}>{formatPrice(total)}</Text>
                     </View>
 
-                    <Pressable onPress={checkout} style={styles.btnBuy}>
+                    <Pressable
+                        onPress={checkout}
+                        style={({ pressed }) => [styles.btnBuy, pressed && { opacity: 0.8 }]}
+                    >
+                        <Ionicons name="bag-check-outline" size={20} color={colors.bg} />
                         <Text style={styles.btnBuyText}>COMPRAR</Text>
                     </Pressable>
 
@@ -101,28 +124,38 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "flex-start",
         marginBottom: 10,
-        padding: 14,
-        borderRadius: 14,
+        padding: 12,
+        borderRadius: 16,
         borderWidth: 1,
         borderColor: colors.border,
         backgroundColor: colors.surface,
+    },
+    thumb: {
+        width: 72,
+        height: 72,
+        marginRight: 12,
+        borderRadius: 12,
+        overflow: "hidden",
+        backgroundColor: colors.surface2,
+        justifyContent: "center",
+        alignItems: "center",
+    },
+    thumbImage: {
+        ...StyleSheet.absoluteFillObject,
     },
     info: {
         flex: 1,
         paddingRight: 10,
     },
-    type: {
-        fontSize: 10,
-        fontWeight: "700",
-        letterSpacing: 1,
-        textTransform: "uppercase",
-        color: colors.muted,
-    },
     name: {
-        marginTop: 2,
         fontSize: 15,
         fontWeight: "700",
         color: colors.text,
+    },
+    detail: {
+        marginTop: 2,
+        fontSize: 12,
+        color: colors.muted,
     },
     price: {
         marginTop: 4,
@@ -150,14 +183,13 @@ const styles = StyleSheet.create({
         opacity: 0.35,
     },
     qtyText: {
-        minWidth: 24,
+        minWidth: 20,
         textAlign: "center",
         fontSize: 16,
         fontWeight: "800",
         color: colors.text,
     },
     maxText: {
-        marginTop: 6,
         fontSize: 11,
         color: colors.amber,
     },
@@ -178,19 +210,22 @@ const styles = StyleSheet.create({
         color: colors.muted,
     },
     totalValue: {
-        fontSize: 20,
+        fontSize: 22,
         fontWeight: "800",
         color: colors.text,
     },
     btnBuy: {
         marginTop: 14,
-        height: 48,
-        borderRadius: 12,
+        height: 52,
+        flexDirection: "row",
+        gap: 8,
+        borderRadius: 14,
         backgroundColor: colors.accent,
         justifyContent: "center",
         alignItems: "center",
     },
     btnBuyText: {
+        fontSize: 15,
         fontWeight: "800",
         letterSpacing: 1,
         color: colors.bg,

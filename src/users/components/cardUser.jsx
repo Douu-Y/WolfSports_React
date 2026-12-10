@@ -18,4 +18,4 @@ export default function CardUser({ item, canEdit, canDelete, FunctionDelete, Fun
             onEdit={() => FunctionEdit(item)}
         />
     )
-}
+}  
