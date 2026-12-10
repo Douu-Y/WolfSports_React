@@ -4,6 +4,7 @@ import { FlatList, Image, Modal, Pressable, StyleSheet, Text, View } from "react
 import { useCart } from "../context/cartProvider"
 import { notify } from "../src/services/notify"
 import { colors, common } from "../src/styles/common"
+import AlertHost from "./alertHost"
 
 const formatPrice = (value) => "$" + Number(value).toLocaleString("es-CO")
 
@@ -31,7 +32,7 @@ export default function CartModal({ visible, onClose }) {
         const message = total > 0 ? "Total pagado: " + formatPrice(total) : "Tu compra fue registrada"
         clearCart()
         onClose()
-        notify("Compra realizada", message)
+        notify.success("Compra realizada", message)
     }
 
     return (
@@ -99,10 +100,7 @@ export default function CartModal({ visible, onClose }) {
                         <Text style={styles.totalValue}>{formatPrice(total)}</Text>
                     </View>
 
-                    <Pressable
-                        onPress={checkout}
-                        style={({ pressed }) => [styles.btnBuy, pressed && { opacity: 0.8 }]}
-                    >
+                    <Pressable onPress={checkout} style={({ pressed }) => [styles.btnBuy, pressed && { opacity: 0.8 }]}>
                         <Ionicons name="bag-check-outline" size={20} color={colors.bg} />
                         <Text style={styles.btnBuyText}>COMPRAR</Text>
                     </Pressable>
@@ -112,6 +110,7 @@ export default function CartModal({ visible, onClose }) {
                     </Pressable>
                 </View>
             )}
+            <AlertHost />
         </Modal>
     )
 }

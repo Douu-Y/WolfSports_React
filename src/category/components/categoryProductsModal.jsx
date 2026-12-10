@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons"
 import { useEffect, useState } from "react"
 import { ActivityIndicator, Modal, Pressable, StyleSheet, Text, View } from "react-native"
+import AlertHost from "../../../components/alertHost"
 import GridList from "../../../components/gridList"
 import { AuthSession } from "../../../context/authProvider"
 import CardProduct from "../../products/components/cardProduct"
@@ -81,6 +82,7 @@ export default function CategoryProductsModal({ visible, category, onClose }) {
                     />
                 )}
             </View>
+            <AlertHost />
         </Modal>
     )
 }

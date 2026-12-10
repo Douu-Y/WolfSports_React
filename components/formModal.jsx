@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons"
 import { Modal, Pressable, ScrollView, Text, View } from "react-native"
 import { colors, common } from "../src/styles/common"
+import AlertHost from "./alertHost"
 
 // saving: bloquea el botón mientras guarda
 // extra: elemento que se dibuja dentro del modal (por ejemplo, el diálogo de confirmación)
@@ -27,6 +28,7 @@ export default function FormModal({ visible, title, onClose, onSave, saveText, s
             </ScrollView>
 
             {extra}
+            <AlertHost />
         </Modal>
     )
 }

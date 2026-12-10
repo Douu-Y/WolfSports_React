@@ -4,9 +4,11 @@ import Chips from "../../components/chips"
 import Field from "../../components/field"
 import FormModal from "../../components/formModal"
 import GridList from "../../components/gridList"
+import useConfirm from "../../components/useConfirm"
 import { AuthSession } from "../../context/authProvider"
 import api, { getErrorMessage } from "../services/api"
 import { notify } from "../services/notify"
+import { isEmail } from "../services/validators"
 import { colors, common } from "../styles/common"
 import CardUser from "./components/cardUser"
 
@@ -14,10 +16,13 @@ const ROLES = ["cliente", "admin"].map((r) => ({ value: r, label: r }))
 
 export default function UsersModule() {
     const { isAdmin } = AuthSession()
+    const { ask, dialog } = useConfirm()
 
     const [dataList, setDataList] = useState([])
     const [isVisible, setIsVisible] = useState(false)
     const [editId, setEditId] = useState(null)
+    const [saving, setSaving] = useState(false)
+    const [errors, setErrors] = useState({})
 
     const [Nombres, setNombres] = useState("")
     const [Apellidos, setApellidos] = useState("")
@@ -26,12 +31,18 @@ export default function UsersModule() {
     const [Rol, setRol] = useState("cliente")
     const [Activo, setActivo] = useState(true)
 
+    // Escribe en el campo y limpia su error
+    const change = (setter, key) => (text) => {
+        setter(text)
+        if (errors[key]) setErrors((prev) => ({ ...prev, [key]: undefined }))
+    }
+
     const FunctionsDataList = async () => {
         try {
             const response = await api.get("/usuarios")
             setDataList(response.data)
         } catch (error) {
-            notify("Error", getErrorMessage(error))
+            notify.error("Error", getErrorMessage(error))
         }
     }
 
@@ -39,16 +50,29 @@ export default function UsersModule() {
         FunctionsDataList()
     }, [])
 
-    const FunctionDelete = async (id) => {
+    const deleteItem = async (id) => {
         try {
             await api.delete("/usuarios/" + id)
-            FunctionsDataList()
+            await FunctionsDataList()
+            notify.success("Usuario eliminado")
         } catch (error) {
-            notify("Error", getErrorMessage(error))
+            notify.error("No se pudo eliminar", getErrorMessage(error))
         }
     }
 
+    const FunctionDelete = (id) => {
+        const item = dataList.find((d) => d.id === id)
+        ask({
+            title: "Eliminar usuario",
+            message: `¿Eliminar a "${item?.nombres} ${item?.apellidos}"? Esta acción no se puede deshacer.`,
+            confirmText: "Eliminar",
+            danger: true,
+            onConfirm: () => deleteItem(id),
+        })
+    }
+
     const FunctionEdit = (user) => {
+        setErrors({})
         setEditId(user.id)
         setNombres(user.nombres)
         setApellidos(user.apellidos)
@@ -60,6 +84,7 @@ export default function UsersModule() {
     }
 
     const openNew = () => {
+        setErrors({})
         setEditId(null)
         setNombres("")
         setApellidos("")
@@ -70,14 +95,27 @@ export default function UsersModule() {
         setIsVisible(true)
     }
 
-    const saveData = async () => {
-        if (!editId && !Password) {
-            notify("Faltan datos", "La contraseña es obligatoria")
-            return
-        }
+    const validate = () => {
+        const e = {}
+        if (!Nombres.trim()) e.nombres = "Los nombres son obligatorios"
+        if (!Apellidos.trim()) e.apellidos = "Los apellidos son obligatorios"
+        if (!isEmail(Email)) e.email = "Escribe un correo válido"
+        if (!editId && !Password) e.password = "La contraseña es obligatoria"
+        else if (Password && Password.length < 8) e.password = "Mínimo 8 caracteres"
+        setErrors(e)
+        return Object.keys(e).length === 0
+    }
 
+    const persist = async () => {
+        setSaving(true)
         try {
-            const body = { nombres: Nombres, apellidos: Apellidos, email: Email, rol: Rol, activo: Activo }
+            const body = {
+                nombres: Nombres.trim(),
+                apellidos: Apellidos.trim(),
+                email: Email.trim(),
+                rol: Rol,
+                activo: Activo,
+            }
 
             // Al editar la contraseña es opcional: solo se envía si escribiste una nueva
             if (Password) {
@@ -93,8 +131,27 @@ export default function UsersModule() {
 
             await FunctionsDataList()
             setIsVisible(false)
+            notify.success(editId ? "Usuario actualizado" : "Usuario creado")
         } catch (error) {
-            notify("Error al guardar", getErrorMessage(error))
+            notify.error("Error al guardar", getErrorMessage(error))
+        } finally {
+            setSaving(false)
+        }
+    }
+
+    const saveData = () => {
+        // Los errores se muestran en rojo debajo de cada campo
+        if (!validate()) return
+
+        if (editId) {
+            ask({
+                title: "Guardar cambios",
+                message: `¿Actualizar el usuario "${Nombres.trim()} ${Apellidos.trim()}"?`,
+                confirmText: "Actualizar",
+                onConfirm: persist,
+            })
+        } else {
+            persist()
         }
     }
 
@@ -126,24 +183,40 @@ export default function UsersModule() {
                 onClose={() => setIsVisible(false)}
                 onSave={saveData}
                 saveText={editId ? "ACTUALIZAR" : "GUARDAR"}
+                saving={saving}
+                extra={dialog}
             >
-                <Field label="Nombres" value={Nombres} onChangeText={setNombres} placeholder="Nombres" />
-                <Field label="Apellidos" value={Apellidos} onChangeText={setApellidos} placeholder="Apellidos" />
+                <Field
+                    label="Nombres"
+                    value={Nombres}
+                    onChangeText={change(setNombres, "nombres")}
+                    placeholder="Nombres"
+                    error={errors.nombres}
+                />
+                <Field
+                    label="Apellidos"
+                    value={Apellidos}
+                    onChangeText={change(setApellidos, "apellidos")}
+                    placeholder="Apellidos"
+                    error={errors.apellidos}
+                />
                 <Field
                     label="Correo"
                     value={Email}
-                    onChangeText={setEmail}
+                    onChangeText={change(setEmail, "email")}
                     placeholder="correo@ejemplo.com"
                     keyboardType="email-address"
                     autoCapitalize="none"
+                    error={errors.email}
                 />
                 <Field
                     label={editId ? "Nueva contraseña (opcional)" : "Contraseña"}
                     value={Password}
-                    onChangeText={setPassword}
+                    onChangeText={change(setPassword, "password")}
                     placeholder="Minimo 8 caracteres"
                     secureTextEntry
                     autoCapitalize="none"
+                    error={errors.password}
                 />
 
                 <Chips label="Rol" options={ROLES} value={Rol} onChange={setRol} />
@@ -156,6 +229,9 @@ export default function UsersModule() {
                     thumbColor={colors.white}
                 />
             </FormModal>
+
+            {/* Si el formulario está cerrado, el diálogo (eliminar) va aquí */}
+            {!isVisible && dialog}
         </View>
     )
 }

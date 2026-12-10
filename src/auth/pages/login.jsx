@@ -1,11 +1,10 @@
-import { Ionicons } from "@expo/vector-icons"
 import { useState } from "react"
 import { Image, Pressable, StyleSheet, Text, View } from "react-native"
 import Field from "../../../components/field"
 import { AuthSession } from "../../../context/authProvider"
 import api, { getErrorMessage } from "../../services/api"
-import { colors } from "../../styles/common"
 import { notify } from "../../services/notify"
+import { colors } from "../../styles/common"
 
 export default function LoginUserModul() {
     // Estados del formulario: valores de los campos, mensaje de error y control del envío
@@ -26,16 +25,12 @@ export default function LoginUserModul() {
         // VALIDACIÓN 1: los campos no pueden estar vacíos
         if (!emailLimpio || !password) {
             setError("Escribe el correo y la contraseña")
-            // Notificación de error: datos incompletos
-            notify("Datos incompletos", "Escribe el correo y la contraseña")
             return
         }
 
         // VALIDACIÓN 2: el correo debe tener un formato válido (texto@texto.texto)
         if (!/^\S+@\S+\.\S+$/.test(emailLimpio)) {
             setError("El correo no tiene un formato válido")
-            // Notificación de error: formato de correo incorrecto
-            notify("Correo inválido", "Escribe un correo válido, por ejemplo correo@ejemplo.com")
             return
         }
 
@@ -54,7 +49,7 @@ export default function LoginUserModul() {
             // Se guarda la sesión con los datos recibidos
             await login(response.data)
             // Notificación de éxito
-            notify("Bienvenido", "Inicio de sesión exitoso")
+            notify.success("Bienvenido", "Inicio de sesión exitoso")
         } catch (err) {
             // Si el error es el del token se muestra tal cual; si no, se usa el mensaje de la API
             const mensaje = err?.message === "No se recibió un token válido del servidor"
@@ -62,7 +57,7 @@ export default function LoginUserModul() {
                 : getErrorMessage(err)
             setError(mensaje)
             // Notificación de error: falló el inicio de sesión
-            notify("Error al iniciar sesión", mensaje)
+            notify.error("Error al iniciar sesión", mensaje)
         } finally {
             // Siempre se vuelve a habilitar el botón, haya éxito o error
             setSending(false)

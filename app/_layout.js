@@ -1,4 +1,5 @@
 import { Stack } from "expo-router"
+import AlertHost from "../components/alertHost"
 import { AuthProvider, AuthSession } from "../context/authProvider"
 import { CartProvider } from "../context/cartProvider"
 import { colors } from "../src/styles/common"
@@ -8,6 +9,7 @@ export default function Layout() {
         <AuthProvider>
             <CartProvider>
                 <RootLayout />
+                <AlertHost />
             </CartProvider>
         </AuthProvider>
     )

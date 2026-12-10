@@ -1,6 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { createContext, useContext, useEffect, useState } from "react"
-import { Alert } from "react-native"
 import { setAuthToken, setOnUnauthorized } from "../src/services/api"
 import { notify } from "../src/services/notify"
 
@@ -66,7 +65,7 @@ export function AuthProvider({ children }) {
                     if (sesionVencida(expira_en)) {
                         await AsyncStorage.removeItem(SESSION_KEY)
                         // Notificación de error: sesión expirada
-                        Alert.alert("Sesión expirada", "Tu sesión venció, inicia sesión de nuevo")
+                        notify.error("Sesión expirada", "Tu sesión venció, inicia sesión de nuevo")
                         return
                     }
 
@@ -88,7 +87,7 @@ export function AuthProvider({ children }) {
     useEffect(() => {
         setOnUnauthorized(() => {
             // Notificación de error: el servidor rechazó el token
-            Alert.alert("Sesión expirada", "Tu sesión venció, inicia sesión de nuevo")
+            notify.error("Sesión expirada", "Tu sesión venció, inicia sesión de nuevo")
             logout()
         })
     }, [])

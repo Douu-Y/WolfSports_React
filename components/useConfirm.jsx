@@ -1,6 +1,7 @@
 import { useState } from "react"
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native"
+import { Modal, Pressable, Text } from "react-native"
 import { colors } from "../src/styles/common"
+import AlertBox, { alertStyles } from "./alertBox"
 
 // Hook para pedir confirmación antes de una acción (eliminar, actualizar, etc.)
 // ask(opciones) abre el diálogo; "dialog" es el elemento que se debe renderizar en pantalla
@@ -20,79 +21,19 @@ export default function useConfirm() {
 
     const dialog = (
         <Modal visible={!!config} transparent animationType="fade" onRequestClose={close}>
-            <View style={styles.overlay}>
-                <View style={styles.box}>
-                    <Text style={styles.title}>{config?.title}</Text>
-                    <Text style={styles.message}>{config?.message}</Text>
-                    <View style={styles.actions}>
-                        <Pressable onPress={close} style={[styles.btn, styles.btnCancel]}>
-                            <Text style={styles.btnCancelText}>Cancelar</Text>
-                        </Pressable>
-                        <Pressable
-                            onPress={accept}
-                            style={[styles.btn, { backgroundColor: config?.danger ? colors.danger : colors.accent }]}
-                        >
-                            <Text style={styles.btnText}>{config?.confirmText || "Aceptar"}</Text>
-                        </Pressable>
-                    </View>
-                </View>
-            </View>
+            <AlertBox type={config?.danger ? "danger" : "info"} title={config?.title} message={config?.message}>
+                <Pressable onPress={close} style={[alertStyles.btn, alertStyles.btnCancel]}>
+                    <Text style={alertStyles.btnCancelText}>Cancelar</Text>
+                </Pressable>
+                <Pressable
+                    onPress={accept}
+                    style={[alertStyles.btn, { backgroundColor: config?.danger ? colors.danger : colors.accent }]}
+                >
+                    <Text style={alertStyles.btnText}>{config?.confirmText || "Aceptar"}</Text>
+                </Pressable>
+            </AlertBox>
         </Modal>
     )
 
     return { ask, dialog }
 }
-
-const styles = StyleSheet.create({
-    overlay: {
-        flex: 1,
-        justifyContent: "center",
-        alignItems: "center",
-        backgroundColor: "rgba(0,0,0,0.6)",
-    },
-    box: {
-        width: "88%",
-        maxWidth: 400,
-        padding: 22,
-        borderRadius: 16,
-        borderWidth: 1,
-        borderColor: colors.border,
-        backgroundColor: colors.surface,
-    },
-    title: {
-        fontSize: 18,
-        fontWeight: "800",
-        color: colors.text,
-    },
-    message: {
-        marginTop: 8,
-        fontSize: 14,
-        lineHeight: 20,
-        color: colors.muted,
-    },
-    actions: {
-        flexDirection: "row",
-        justifyContent: "flex-end",
-        gap: 10,
-        marginTop: 20,
-    },
-    btn: {
-        paddingHorizontal: 16,
-        height: 42,
-        borderRadius: 10,
-        justifyContent: "center",
-        alignItems: "center",
-    },
-    btnCancel: {
-        borderWidth: 1,
-        borderColor: colors.border,
-    },
-    btnCancelText: {
-        fontWeight: "700",
-        color: colors.text,
-    },
-    btnText: {
-        fontWeight: "800",
-        color: colors.bg,
-    },
-})

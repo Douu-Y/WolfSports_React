@@ -159,10 +159,9 @@ export default function ProductsModule() {
     }
 
     const saveData = () => {
-        if (!validate()) {
-            notify.error("Revisa el formulario", "Hay campos con errores")
-            return
-        }
+        // Los errores se muestran en rojo debajo de cada campo
+        if (!validate()) return
+
         if (editId) {
             ask({
                 title: "Guardar cambios",
@@ -256,7 +255,7 @@ export default function ProductsModule() {
                     onChange={change(setCategoriaId, "categoria")}
                 />
                 <FieldError message={errors.categoria} />
-                        </FormModal>
+            </FormModal>
 
             {!isVisible && dialog}
         </View>
